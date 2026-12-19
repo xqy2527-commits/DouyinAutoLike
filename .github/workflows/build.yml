@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -16,14 +17,25 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Extract project
         run: |
-          unzip -q DouyinAutoLike_AndroidStudio_Project.zip -d project
+          ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          test -n "$ZIP_FILE"
+          mkdir project
+          unzip -q "$ZIP_FILE" -d project
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build APK
         run: |
           cd project/DouyinAutoLike
-          gradle --no-daemon assembleDebug
+          gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
